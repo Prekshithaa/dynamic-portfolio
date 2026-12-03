@@ -2,7 +2,11 @@ const express = require('express');
 const cors = require('cors');
 
 const app = express();
-app.use(cors());
+const allowedOrigins = (process.env.CLIENT_ORIGIN || '').split(',').map((origin) => origin.trim()).filter(Boolean);
+app.use(cors({ origin(origin, callback) {
+  if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) return callback(null, true);
+  return callback(new Error('Origin is not allowed by CORS.'));
+} }));
 app.use(express.json());
 
 const profile = {name:'Prekshithaa',title:'AI & Machine Learning Enthusiast',tagline:'Curious by Nature. Learning by Building.',location:'Bengaluru, Karnataka, India',email:'prekshithaa1306@gmail.com',linkedin:'https://www.linkedin.com/in/prekshithaa-43557041a/',github:'https://github.com/Prekshithaa',about:["I'm Prekshithaa, a Computer Science and Engineering undergraduate at the University Visvesvaraya College of Engineering (UVCE), Bengaluru.","I'm passionate about the intersection of Computer Science, Mathematics, Data and Research, with a curiosity for turning theoretical concepts into practical solutions.","Currently, I'm strengthening my foundations in C, Python, Java and SQL while exploring Software Development, Data Science and Artificial Intelligence & Machine Learning."],interests:['Software Engineering and Development','Data Science and AI/ML','Mathematics and Computer Science','Research and Emerging Technologies'],vision:'To become a strong Software Engineer, contribute to meaningful research and pursue a Ph.D. in Computer Science.',education:[{title:'B.Tech – Computer Science and Engineering',place:'University Visvesvaraya College of Engineering (UVCE), Bengaluru',detail:'2026–2030'},{title:'Class 12 – Karnataka PUC',place:'MGM PU College',detail:'98.2%'},{title:'Class 10 – ICSE',place:'Trinity Central School',detail:'96%'},{title:'KCET 2026',place:'',detail:'Rank: 7745'}],certifications:['Honeywell AI Training and Certification']};
