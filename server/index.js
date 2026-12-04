@@ -2,10 +2,23 @@ const express = require('express');
 const cors = require('cors');
 
 const app = express();
-const allowedOrigins = (process.env.CLIENT_ORIGIN || '').split(',').map((origin) => origin.trim()).filter(Boolean);
+const normalizeOrigin = (value) => {
+  try {
+    return new URL(value).origin;
+  } catch {
+    return null;
+  }
+};
+const configuredOrigins = (process.env.CLIENT_ORIGIN || '').split(',').map((origin) => origin.trim()).filter(Boolean);
+const allowedOrigins = configuredOrigins
+  .map(normalizeOrigin)
+  .filter(Boolean);
 app.use(cors({ origin(origin, callback) {
-  if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) return callback(null, true);
-  return callback(new Error('Origin is not allowed by CORS.'));
+  const requestOrigin = origin && normalizeOrigin(origin);
+  if (!origin || configuredOrigins.length === 0 || allowedOrigins.includes(requestOrigin)) return callback(null, true);
+  const error = new Error('Origin is not allowed by CORS.');
+  error.status = 403;
+  return callback(error);
 } }));
 app.use(express.json());
 
@@ -26,7 +39,7 @@ for(const type of Object.keys(collections)){
  app.put(path+'/:id',(req,res)=>{const error=validate(type,req.body);if(error)return res.status(400).json({error});const i=data.findIndex(item=>item.id===req.params.id);if(i<0)return res.status(404).json({error:'Item not found.'});data[i]={...req.body,id:req.params.id,name:clean(req.body.name),category:clean(req.body.category)};return res.json(data[i]);});
  app.delete(path+'/:id',(req,res)=>{const i=data.findIndex(item=>item.id===req.params.id);if(i<0)return res.status(404).json({error:'Item not found.'});data.splice(i,1);return res.status(204).end();});
 }
-app.use((err,req,res,next)=>{if(err instanceof SyntaxError&&err.status===400)return res.status(400).json({error:'Invalid JSON body.'});console.error(err);return res.status(500).json({error:'Internal server error.'});});
+app.use((err,req,res,next)=>{if(err instanceof SyntaxError&&err.status===400)return res.status(400).json({error:'Invalid JSON body.'});if(err.status===403)return res.status(403).json({error:err.message});console.error(err);return res.status(500).json({error:'Internal server error.'});});
 app.use((req,res)=>res.status(404).json({error:'Route not found.'}));
 if(require.main===module)app.listen(process.env.PORT||4000,()=>console.log('API listening on '+(process.env.PORT||4000)));
 module.exports=app;

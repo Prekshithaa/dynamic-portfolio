@@ -55,11 +55,11 @@ npm install
 npm run dev
 ```
 
-Open the Vite URL printed by the frontend command. The admin dashboard is at `/admin`. The client defaults to `http://localhost:4000/api`; for another API origin, create `index.js/.env.local` with `VITE_API_URL=https://your-api-origin/api` (do not commit environment files). Production client build: `cd index.js && npm run build`.
+Open the Vite URL printed by the frontend command. The admin dashboard is at `/admin`. The client defaults to `http://localhost:4000/api`; for another API origin, create `index.js/.env.local` with `VITE_API_URL=https://your-api-origin/api` (do not commit environment files). Example files are provided as `index.js/.env.example` and `server/.env.example`. Production client build: `cd index.js && npm run build`.
 
 ## Deployment
 
-Deploy `server/` as a Render Web Service (root directory `server`, build command `npm install`, start command `npm start`). Render supplies `PORT`. Deploy `index.js/` to Vercel as a Vite project (root directory `index.js`, build command `npm run build`, output directory `dist`). Set Vercel environment variable `VITE_API_URL` to the deployed backend origin plus `/api` (for example `https://your-render-service.onrender.com/api`). Redeploy the client after setting it. The API currently enables CORS for browser clients.
+Deploy `server/` as a Render Web Service (root directory `server`, build command `npm install`, start command `npm start`). Render supplies `PORT`; `/api/profile` is the health check and profile endpoint. Deploy `index.js/` to Vercel as a Vite project (root directory `index.js`, build command `npm run build`, output directory `dist`). Set Vercel environment variable `VITE_API_URL` to the deployed backend origin plus `/api` (for example `https://your-render-service.onrender.com/api`) and redeploy the client after setting it. Set Render `CLIENT_ORIGIN` to the exact Vercel site origin (for example `https://your-project.vercel.app`); for multiple domains, separate origins with commas. Do not include a path. A trailing slash is accepted. Direct requests without an `Origin` header are allowed.
 
 ## Screenshots
 
